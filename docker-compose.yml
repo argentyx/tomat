@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: focus
+      POSTGRES_USER: focus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-focus-local}
+    volumes:
+      - focus_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U focus -d focus"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://focus:${POSTGRES_PASSWORD:-focus-local}@db:5432/focus
+      SECRET_KEY: ${SECRET_KEY:-change-this-secret-before-deploying}
+      ENVIRONMENT: production
+      DEV_MODE: "false"
+      FRONTEND_BASE_URL: http://localhost:5173
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Tomsk}
+      LOG_LEVEL: INFO
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  focus_pg_data:

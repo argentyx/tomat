@@ -1,0 +1,9 @@
+"""Health endpoint test."""
+
+from __future__ import annotations
+
+
+def test_health(client):
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.json()["database"] == "ok"
