@@ -1,0 +1,92 @@
+/* Design tokens — the single source of truth for colours, type, spacing. */
+:root {
+  color-scheme: light;
+
+  --font-sans: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Cascadia Mono", ui-monospace,
+    "Roboto Mono", monospace;
+
+  /* Warm paper canvas + true-white surfaces keep the reference's calm feel. */
+  --canvas: #f4f2ed;
+  --canvas-deep: #eae7df;
+  --surface: #fffefb;
+  --surface-2: #faf8f3;
+  --surface-3: #f1eee7;
+  --surface-inverse: #17201b;
+
+  --ink: #171b18;
+  --ink-2: #4c534d;
+  --ink-3: #7b827b;
+  --ink-inverse: #f7f5ef;
+
+  --line: #e3dfd6;
+  --line-strong: #cdc8bc;
+  --line-inverse: #34423a;
+
+  --accent: #1e5b41;
+  --accent-strong: #164832;
+  --accent-soft: #e5efe8;
+  --accent-soft-strong: #d3e4d9;
+  --accent-line: #b9d0c2;
+  --accent-ink: #ffffff;
+
+  --danger: #a63d2c;
+  --danger-strong: #8c3022;
+  --danger-soft: #f9e9e4;
+  --danger-line: #e8c4ba;
+
+  --warning: #8a5a16;
+  --warning-soft: #f7efdf;
+  --warning-line: #e4d2ad;
+
+  --success: #256349;
+  --success-soft: #e6f0e9;
+
+  --info: #345d86;
+  --info-soft: #e9eff6;
+
+  --focus-ring: 0 0 0 3px rgba(30, 91, 65, 0.24);
+
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(23, 27, 24, 0.05);
+  --shadow-sm: 0 1px 2px rgba(23, 27, 24, 0.04),
+    0 6px 18px -10px rgba(23, 27, 24, 0.18);
+  --shadow-md: 0 18px 45px -22px rgba(23, 27, 24, 0.32),
+    0 2px 6px rgba(23, 27, 24, 0.04);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 56px;
+  --space-10: 72px;
+
+  --container: 1180px;
+  --header-height: 72px;
+
+  --ease: cubic-bezier(0.22, 0.7, 0.3, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 140ms;
+  --duration: 220ms;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+}
