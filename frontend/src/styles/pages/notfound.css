@@ -1,0 +1,37 @@
+/* 404 screen. */
+
+/* Not found                                                          */
+/* ------------------------------------------------------------------ */
+.notfound {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--space-6);
+  text-align: center;
+}
+
+.notfound__inner {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  max-width: 460px;
+}
+
+.notfound__code {
+  font-family: var(--font-mono);
+  font-size: clamp(4rem, 12vw, 7rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.08em;
+  color: var(--line-strong);
+}
+
+.notfound__actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* ------------------------------------------------------------------ */

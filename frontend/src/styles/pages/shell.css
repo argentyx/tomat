@@ -1,0 +1,168 @@
+/* App shell, header and global page layout. */
+
+/* App shell / header                                                  */
+/* ------------------------------------------------------------------ */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--canvas) 86%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+@supports not (background: color-mix(in srgb, red 50%, transparent)) {
+  .app-header {
+    background: rgba(244, 242, 237, 0.92);
+  }
+}
+
+.app-header__inner {
+  min-height: var(--header-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  flex: none;
+}
+
+.brand:hover {
+  color: var(--ink);
+}
+
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: var(--ink-inverse);
+  box-shadow: var(--shadow-xs);
+}
+
+.brand__text {
+  display: grid;
+  gap: 0;
+  line-height: 1;
+}
+
+.brand__name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+
+.brand__name span {
+  color: var(--accent);
+}
+
+.brand__sub {
+  margin-top: 4px;
+  font-size: 0.5938rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.app-nav {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: var(--space-5);
+}
+
+.app-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 560;
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.app-nav__link:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.app-nav__link.is-active {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  box-shadow: var(--shadow-xs);
+}
+
+.app-nav__link .icon {
+  color: var(--ink-3);
+}
+
+.app-nav__link.is-active .icon {
+  color: var(--accent);
+}
+
+.header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 3px 10px 3px 3px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  color: var(--ink-2);
+  transition: background-color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease);
+}
+
+.user-button:hover,
+.user-button[aria-expanded="true"] {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.user-button__name {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  font-weight: 560;
+}
+
+.app-main {
+  flex: 1;
+}
+
+.mobile-nav {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ */
