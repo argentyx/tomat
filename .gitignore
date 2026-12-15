@@ -218,3 +218,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+.venv/
+*.pyc
+*.db
+backups/
+artifacts/
+.DS_Store
+frontend/node_modules/
+frontend/dist/
+.chrome-testing/
+# Локальная раздача файлов по разработчикам (копии, не часть приложения).
+team/
