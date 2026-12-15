@@ -253,4 +253,12 @@
   overflow-wrap: anywhere;
 }
 
+.reset-code-input {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ------------------------------------------------------------------ */

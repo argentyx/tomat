@@ -77,32 +77,39 @@ async def forgot_password(
     if retry_after:
         raise _too_many(retry_after)
 
-    raw_token, user = auth_service.request_password_reset(
+    code, user = auth_service.request_password_reset(
         db,
         str(payload.email),
         client_ip(request),
         request.headers.get("user-agent"),
     )
-    debug_url = None
-    if raw_token and user is not None:
-        url = auth_service.reset_url(raw_token)
+    if code and user is not None:
+        # Код уходит письмом; пока SMTP не настроен — печатается в консоль.
         await asyncio.to_thread(
-            email_service.send_password_reset, user.email, url, user.display_name
+            email_service.send_password_reset_code,
+            user.email,
+            code,
+            user.display_name,
+            settings.reset_code_ttl_minutes,
         )
-        if settings.dev_mode:
-            debug_url = url
 
     return ForgotPasswordResponse(
-        message="Если аккаунт с таким email существует, мы отправили инструкцию.",
-        debug_reset_url=debug_url,
+        message="Если аккаунт с таким email существует, мы отправили код.",
+        expires_in_minutes=settings.reset_code_ttl_minutes,
     )
 
 
 @router.post("/reset-password", response_model=MessageResponse)
 def reset_password(
-    payload: ResetPasswordRequest, db: Session = Depends(get_db)
+    payload: ResetPasswordRequest, request: Request, db: Session = Depends(get_db)
 ) -> MessageResponse:
-    auth_service.reset_password(db, payload.token, payload.new_password)
+    # Код короткий, поэтому ограничиваем перебор ещё и по IP + email.
+    key = f"reset-verify:{client_ip(request)}:{str(payload.email).lower()}"
+    retry_after = limiter.check(key)
+    if retry_after:
+        raise _too_many(retry_after)
+    auth_service.reset_password(db, payload.email, payload.code, payload.new_password)
+    limiter.reset(key)
     return MessageResponse(message="Пароль обновлён. Войдите с новым паролем.")
 
 

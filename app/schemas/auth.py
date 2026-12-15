@@ -83,8 +83,17 @@ class ForgotPasswordRequest(BaseModel):
 
 
 class ResetPasswordRequest(BaseModel):
-    token: str = Field(min_length=20, max_length=256)
+    """Восстановление по 6-значному коду из письма."""
+
+    email: EmailStr
+    code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
     new_password: str = Field(min_length=8, max_length=72)
+
+    @field_validator("code", mode="before")
+    @classmethod
+    def clean_code(cls, value: str) -> str:
+        # Пользователь может вставить код с пробелами или дефисом.
+        return "".join(str(value).split()).replace("-", "")
 
     @field_validator("new_password")
     @classmethod
@@ -94,4 +103,6 @@ class ResetPasswordRequest(BaseModel):
 
 class ForgotPasswordResponse(BaseModel):
     message: str
-    debug_reset_url: str | None = None
+    expires_in_minutes: int
+    # Сам код в ответе не возвращается: он уходит письмом (или в лог сервера),
+    # чтобы его нельзя было прочитать из браузера.

@@ -8,8 +8,9 @@ os.environ.setdefault(
     "DATABASE_URL", "postgresql+psycopg://focus:focus-local@127.0.0.1:5432/focus_test"
 )
 os.environ.setdefault("SECRET_KEY", "test-secret-key-not-for-production")
-os.environ.setdefault("DEV_MODE", "true")
 os.environ.setdefault("RATE_LIMIT_ATTEMPTS", "1000")
+# Детерминированный код сброса: иначе тесты не смогли бы его прочитать.
+os.environ.setdefault("RESET_CODE_STATIC", "246810")
 os.environ.setdefault("APP_TIMEZONE", "UTC")
 os.environ.setdefault("FRONTEND_BASE_URL", "http://testserver")
 os.environ.setdefault("ENVIRONMENT", "test")

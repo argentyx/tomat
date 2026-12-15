@@ -1,5 +1,3 @@
-"""SQLAlchemy models for users, tasks, focus sessions and reset tokens."""
-
 from __future__ import annotations
 
 import enum
@@ -188,10 +186,9 @@ class FocusSession(Base):
 
 class PasswordResetToken(Base):
     __tablename__ = "password_reset_tokens"
-    __table_args__ = (
-        Index("ix_reset_tokens_hash", "token_hash", unique=True),
-        Index("ix_reset_tokens_user", "user_id"),
-    )
+    # token_hash не уникален: код ищется по user_id, а при фиксированном
+    # демо-коде (RESET_CODE_STATIC) хеш повторяется от запроса к запросу.
+    __table_args__ = (Index("ix_reset_tokens_user", "user_id"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[int] = mapped_column(
@@ -200,6 +197,10 @@ class PasswordResetToken(Base):
     token_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     expires_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
+    )
+    # Сколько раз код вводили неверно: после N попыток он сгорает.
+    attempts: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
     )
     used_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True

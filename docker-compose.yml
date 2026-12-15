@@ -20,7 +20,9 @@ services:
       DATABASE_URL: postgresql+psycopg://focus:${POSTGRES_PASSWORD:-focus-local}@db:5432/focus
       SECRET_KEY: ${SECRET_KEY:-change-this-secret-before-deploying}
       ENVIRONMENT: production
-      DEV_MODE: "false"
+      # Демо без почты: постоянный код сброса пароля, чтобы не искать его в логах.
+      # В реальной эксплуатации строку нужно убрать (код станет случайным).
+      RESET_CODE_STATIC: "123456"
       FRONTEND_BASE_URL: http://localhost:5173
       CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
       APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Tomsk}

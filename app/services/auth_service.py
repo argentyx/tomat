@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import logging
 import re
 import secrets
@@ -25,15 +26,35 @@ from app.security import (
 
 logger = logging.getLogger(__name__)
 
-RESET_TOKEN_TTL_MINUTES = 60
+RESET_CODE_LENGTH = 6
 
 
 def normalize_email(email: str) -> str:
     return email.strip().lower()
 
 
-def _token_hash(raw_token: str) -> str:
-    return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+def _code_hash(user_id: int, code: str) -> str:
+    """HMAC от кода вместо простого SHA-256.
+
+    Код состоит из 6 цифр, поэтому при утечке БД его легко перебрать по
+    хешу. Ключом служит SECRET_KEY, который в БД не лежит.
+    """
+    return hmac.new(
+        settings.secret_key.encode("utf-8"),
+        f"{user_id}:{code}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+
+
+def generate_reset_code() -> str:
+    return f"{secrets.randbelow(10 ** RESET_CODE_LENGTH):0{RESET_CODE_LENGTH}d}"
+
+
+def _invalid_code() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail="Код неверный или истёк. Запросите новый код.",
+    )
 
 
 def create_user(db: Session, payload: UserCreate) -> User:
@@ -155,7 +176,11 @@ def token_response(user: User) -> TokenResponse:
 def request_password_reset(
     db: Session, email: str, requested_ip: str | None, user_agent: str | None
 ) -> tuple[str | None, User | None]:
-    """Create a reset token. Returns (raw token, user) or (None, None)."""
+    """Create a reset code. Returns (raw code, user) or (None, None).
+
+    The code is what the user receives by email; it is only stored as an
+    HMAC so a database dump does not reveal pending codes.
+    """
     user = db.scalar(select(User).where(func.lower(User.email) == normalize_email(email)))
     if user is None:
         # Same response shape/timing for unknown addresses.
@@ -171,38 +196,54 @@ def request_password_reset(
     for token in previous:
         token.used_at = now
 
-    raw_token = secrets.token_urlsafe(32)
+    # Демо: RESET_CODE_STATIC задаёт постоянный код; иначе — случайный.
+    code = settings.reset_code_static or generate_reset_code()
     record = PasswordResetToken(
         user_id=user.id,
-        token_hash=_token_hash(raw_token),
-        expires_at=now + timedelta(minutes=RESET_TOKEN_TTL_MINUTES),
+        token_hash=_code_hash(user.id, code),
+        expires_at=now + timedelta(minutes=settings.reset_code_ttl_minutes),
+        attempts=0,
         requested_ip=requested_ip,
         user_agent=(user_agent or "")[:500] or None,
     )
     db.add(record)
     db.commit()
-    logger.info("Password reset requested for user id=%s", user.id)
-    return raw_token, user
+    logger.info("Password reset code issued for user id=%s", user.id)
+    return code, user
 
 
-def reset_password(db: Session, raw_token: str, new_password: str) -> User:
+def reset_password(db: Session, email: str, code: str, new_password: str) -> User:
     now = datetime.now(timezone.utc)
+    user = db.scalar(select(User).where(func.lower(User.email) == normalize_email(email)))
+    if user is None or not user.is_active:
+        raise _invalid_code()
+
     record = db.scalar(
         select(PasswordResetToken)
-        .where(PasswordResetToken.token_hash == _token_hash(raw_token))
+        .where(
+            PasswordResetToken.user_id == user.id,
+            PasswordResetToken.used_at.is_(None),
+        )
+        .order_by(PasswordResetToken.created_at.desc())
+        .limit(1)
         .with_for_update()
     )
-    if record is None or record.used_at is not None or record.expires_at <= now:
+    if record is None or record.expires_at <= now:
+        raise _invalid_code()
+
+    if record.attempts >= settings.reset_code_max_attempts:
+        record.used_at = now
+        db.commit()
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Ссылка недействительна или уже использована",
+            detail="Слишком много неверных попыток. Запросите новый код.",
         )
-    user = db.get(User, record.user_id)
-    if user is None or not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Ссылка недействительна или уже использована",
-        )
+
+    if not hmac.compare_digest(record.token_hash, _code_hash(user.id, code)):
+        record.attempts += 1
+        db.commit()
+        raise _invalid_code()
+
     user.hashed_password = hash_password(new_password)
     user.token_version += 1
     record.used_at = now
@@ -210,7 +251,3 @@ def reset_password(db: Session, raw_token: str, new_password: str) -> User:
     db.refresh(user)
     logger.info("Password reset completed for user id=%s", user.id)
     return user
-
-
-def reset_url(raw_token: str) -> str:
-    return f"{settings.frontend_base_url.rstrip('/')}/reset?token={raw_token}"

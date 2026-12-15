@@ -1,5 +1,3 @@
-"""Password hashing, JWT issuing/decoding and rate limiting helpers."""
-
 from __future__ import annotations
 
 import secrets

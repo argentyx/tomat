@@ -16,7 +16,7 @@ export default function AuthLayout({ children }) {
           <ul className="auth-points">
             <li className="auth-point">
               <span className="auth-point__num">01</span>
-              <span>25 минут фокуса и короткий отдых без ручного счёта</span>
+              <span>1 минута фокуса и короткий отдых без ручного счёта</span>
             </li>
             <li className="auth-point">
               <span className="auth-point__num">02</span>
